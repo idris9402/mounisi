@@ -6,9 +6,15 @@
 <title>مؤنسي: الصلاة والقبلة والاستغفار</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Tajawal';font-weight:400;src:url(fonts/tajawal-arabic-400-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:'Tajawal';font-weight:400;src:url(fonts/tajawal-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Tajawal';font-weight:700;src:url(fonts/tajawal-arabic-700-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:'Tajawal';font-weight:700;src:url(fonts/tajawal-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Reem Kufi';font-weight:500;src:url(fonts/reem-kufi-arabic-500-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:'Reem Kufi';font-weight:500;src:url(fonts/reem-kufi-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Reem Kufi';font-weight:700;src:url(fonts/reem-kufi-arabic-700-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:'Reem Kufi';font-weight:700;src:url(fonts/reem-kufi-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
 :root{--bg:#eef3f4;--card:#fff;--ink:#102a36;--mute:#557079;--teal:#0f6e74;--gold:#b7862b;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0d2029;--card:#15303b;--ink:#e8f1f1;--mute:#9bb5bb;--teal:#4cc0bd;--gold:#e0b45a;color-scheme:dark}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,sans-serif}
@@ -26,6 +32,13 @@ small{color:var(--mute);display:block}
 #needle{position:absolute;inset:0;text-align:center;font-size:34px;color:var(--gold);transition:transform .15s}
 #north{position:absolute;inset:6px;text-align:center}
 #count{width:100%;font-size:30px;padding:22px}
+main{padding-bottom:90px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid #8884}
+nav button{flex:1;margin:0;border:0;border-radius:0;padding:12px 2px;background:none;color:var(--mute);font-size:13px}
+nav button.on{color:var(--teal);font-weight:700}
+[hidden]{display:none!important}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+input[type=date]{font:inherit;padding:6px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -33,7 +46,7 @@ small{color:var(--mute);display:block}
 <header><h1>مؤنسي</h1><div id="nextName">حدّد موقعك لعرض المواقيت</div><div class="big" id="left">--:--:--</div>
 <button id="loc">تحديد موقعي</button><small id="status"></small></header>
 
-<section><h2>أوقات اليوم</h2>
+<section data-t="0"><h2>أوقات اليوم</h2>
 <select id="method" aria-label="طريقة الحساب">
 <option value="dz">الجزائر: الشؤون الدينية (18°/17°)</option><option value="makkah">أم القرى</option><option value="mwl">رابطة العالم الإسلامي</option>
 <option value="egypt">الهيئة المصرية</option><option value="karachi">جامعة كراتشي</option><option value="isna">أمريكا الشمالية ISNA</option></select>
@@ -41,22 +54,28 @@ small{color:var(--mute);display:block}
 <ul id="times"></ul>
 <details><summary>تعديل الدقائق لمطابقة الرزنامة الرسمية</summary><div id="adj"></div></details></section>
 
-<section><h2>الصوت والأذان</h2>
-<button id="sound">تفعيل الصوت</button> <button id="testA">تجربة الأذان</button> <button id="testZ">تجربة الذكر</button>
-<small id="sstat">اضغط «تفعيل الصوت» كل مرة تفتح فيها التطبيق، واتركه مفتوحاً.</small></section>
+<section data-t="0"><h2>الصوت والأذان</h2>
+<button id="sound" hidden></button><button id="testA">تجربة الأذان</button> <button id="testZ">تجربة الذكر</button>
+<small id="sstat">الأذان يعمل حتى والتطبيق مغلق. افتح التطبيق مرة كل شهر على الأقل لتجديد المواقيت.</small></section>
 
-<section><h2>القبلة</h2><div id="qtext">تظهر بعد تحديد الموقع</div>
+<section data-t="3" hidden><h2>القبلة</h2><div id="qtext">تظهر بعد تحديد الموقع</div>
 <div id="dial"><div id="north">N</div><div id="needle">▲<br>🕋</div></div>
 <button id="compass">تشغيل البوصلة</button>
 <small>ضع الهاتف أفقياً وبعيداً عن المعادن. بدون بوصلة: السهم محسوب من الشمال (أعلى الدائرة).</small></section>
 
-<section><h2>الاستغفار والصلاة على النبي ﷺ</h2>
+<section data-t="4" hidden><h2>الاستغفار والصلاة على النبي ﷺ</h2>
 <button id="count">أستغفر الله <span id="n">0</span></button>
 <button id="reset">تصفير العدّاد</button><br>
 <select id="every" aria-label="التذكير"><option value="0">التذكير متوقف</option><option value="10" selected>كل 10 دقائق</option><option value="15">كل 15 دقيقة</option><option value="30">كل 30 دقيقة</option><option value="60">كل ساعة</option></select>
 <div id="toast" role="status"></div>
-<small>التنبيهات تعمل ما دام التطبيق مفتوحاً.</small></section>
+<small>التذكير الصوتي يعمل حتى والتطبيق مغلق، ليلاً ونهاراً. يمكنك إيقافه من هنا.</small></section>
+<section data-t="1" hidden><h2>أجندة الصلاة</h2>
+<div class="row"><button id="prev">السابق</button><button id="today">اليوم</button><button id="tom">الغد</button><button id="nxt">التالي</button></div>
+<input type="date" id="date" aria-label="التاريخ">
+<p><b id="greg"></b><br><span id="hij"></span></p><ul id="agenda"></ul></section>
+<section data-t="2" hidden><h2>مدن العالم</h2><select id="addCity" aria-label="إضافة مدينة"></select><ul id="cities"></ul></section>
 </main>
+<nav id="nav"></nav>
 <script>
 const $=id=>document.getElementById(id),R=Math.PI/180;
 const sin=d=>Math.sin(d*R),cos=d=>Math.cos(d*R),tan=d=>Math.tan(d*R),asin=x=>Math.asin(x)/R,acos=x=>Math.acos(x)/R,atan2=(y,x)=>Math.atan2(y,x)/R,fix=(a,n)=>((a%n)+n)%n;
@@ -64,7 +83,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const M={dz:[18,17],makkah:[18.5,0],mwl:[18,17],egypt:[19.5,17.5],karachi:[18,18],isna:[15,15]};
 const NAMES=["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"];
-let pos=load("pos",null),qibla=0,fired="",last=Date.now();
+let pos=load("pos",null),qibla=0,fired="",last=Date.now(),planned="";
 
 function sun(jd){const D=jd-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*sin(g)+.02*sin(2*g),360),e=23.439-.00000036*D;
 return{dec:asin(sin(e)*sin(L)),eq:q/15-fix(atan2(cos(e)*sin(L),cos(L))/15,24)}}
@@ -87,8 +106,8 @@ $("sound").onclick=()=>{
 };
 $("testA").onclick=()=>adhan(2);$("testZ").onclick=dhikr;
 
-function compute(date){
- const {lat,lng}=pos,[fa,ia]=M[$("method").value];
+function compute(date,at=pos){
+ const {lat,lng}=at,[fa,ia]=M[$("method").value];
  const noonUTC=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate(),12)-lng*240000;
  const s=sun(noonUTC/86400000+2440587.5);
  const dhuhr=noonUTC-fix(s.eq+12,24)*3600000+43200000;
@@ -102,7 +121,7 @@ function compute(date){
   const ram=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric"}).format(date)==="9";
   isha=set+(ram?120:90)*60000;
  }else{isha=dhuhr+H(-ia);if(!(isha-set<=night*ia/60))isha=set+night*ia/60}
- return[fajr,rise,dhuhr,asr,set,isha].map((t,k)=>new Date(t+(offs[k]||0)*60000));
+ return[fajr,rise,dhuhr,asr,set,isha].map((t,k)=>new Date(t+(at===pos?offs[k]||0:0)*60000));
 }
 
 function notify(msg){
@@ -114,18 +133,34 @@ const ask=()=>{try{window.Notification?.requestPermission()}catch(e){}};
 
 function tick(){
  const now=new Date();
- if(+$("every").value&&now-last>=$("every").value*60000){last=+now;notify("تذكير: الاستغفار والصلاة على النبي ﷺ");dhikr()}
+ const app=window.Android;
+ if(!app&&+$("every").value&&now-last>=$("every").value*60000){last=+now;notify("تذكير: الاستغفار والصلاة على النبي ﷺ");dhikr()}
+ if(app)plan(now);
  if(!pos)return;
  const today=compute(now);
  if(today.some(t=>isNaN(t))){$("status").textContent="تعذّر حساب المواقيت لهذا الموقع القطبي.";return}
  let i=today.findIndex((t,k)=>k!==1&&t>now),next=today[i];
  if(i<0){i=0;next=compute(new Date(+now+86400000))[0]}
- const p=today.findIndex((t,k)=>k!==1&&now>=t&&now-t<1800000);
- $("nextName").textContent=p<0?"المتبقي على "+NAMES[i]:"مضى على أذان "+NAMES[p];
- const s=Math.floor((p<0?next-now:now-today[p])/1000);
+ let past=null;
+ [...compute(new Date(+now-86400000)).map((t,k)=>[t,k]),...today.map((t,k)=>[t,k])].forEach(([t,k])=>{if(k!==1&&now>=t&&now-t<1800000)past=[t,k]});
+ $("nextName").textContent=past?"انقضى على أذان "+NAMES[past[1]]:"المتبقي على "+NAMES[i];
+ const s=Math.floor((past?now-past[0]:next-now)/1000);
  $("left").textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");
  $("times").innerHTML=today.map((t,k)=>`<li class="${k===i?"next":""}"><span>${NAMES[k]}</span><span>${t.toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})}</span></li>`).join("");
- today.forEach((t,k)=>{const key=t.toDateString()+k;if(k!==1&&now>=t&&now-t<60000&&fired!==key){fired=key;notify("حان الآن وقت "+NAMES[k]);adhan(k)}});
+ today.forEach((t,k)=>{const key=t.toDateString()+k;if(k!==1&&now>=t&&now-t<60000&&fired!==key){fired=key;$("toast").textContent="حان الآن وقت "+NAMES[k];if(!app){notify("حان الآن وقت "+NAMES[k]);adhan(k)}}});
+}
+
+/* Hands the next 30 days of prayer times to Android, again only when something changes. */
+function plan(now){
+ const every=+$("every").value,key=JSON.stringify([pos,$("method").value,$("asr").value,offs,every,now.toDateString()]);
+ if(key===planned)return;planned=key;
+ const ev=[];
+ if(pos)for(let d=0;d<30;d++){
+  const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,12);
+  compute(day).forEach((t,k)=>{if(k===1||isNaN(t))return;
+   ev.push(Math.round(+t)+",a,"+NAMES[k],Math.round(+t+600000)+",r,"+NAMES[k])});
+ }
+ window.Android.schedule(ev.join("\n"),every);
 }
 
 function setQibla(){
@@ -148,14 +183,47 @@ $("compass").onclick=async()=>{
 };
 $("loc").onclick=()=>{
  ask();$("status").textContent="جارٍ تحديد الموقع…";
- if(!navigator.geolocation){$("status").textContent="المتصفح لا يدعم تحديد الموقع.";return}
+ if(!navigator.geolocation){$("status").textContent="الجهاز لا يدعم تحديد الموقع.";return}
  navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};save("pos",pos);$("status").textContent="تم تحديد الموقع";setQibla();tick()},
- ()=>$("status").textContent="تعذّر تحديد الموقع. اسمح بالوصول إليه من إعدادات المتصفح ثم أعد المحاولة.");
+ ()=>$("status").textContent="تعذّر تحديد الموقع. فعّل الموقع واسمح للتطبيق بالوصول إليه ثم أعد المحاولة.");
 };
 ["method","asr","every"].forEach(id=>{$(id).value=load(id,$(id).value);$(id).onchange=()=>{save(id,$(id).value);if(id==="every"){last=Date.now();ask()}tick()}});
 let n=load("n",0);$("n").textContent=n;
 $("count").onclick=()=>{$("n").textContent=++n;save("n",n)};
 $("reset").onclick=()=>{n=0;$("n").textContent=0;save("n",0)};
+const hm=(t,tz)=>t.toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit",timeZone:tz});
+const noonOf=(d,k=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k,12);
+let day=noonOf(new Date());
+function agenda(){
+ $("date").value=[day.getFullYear(),day.getMonth()+1,day.getDate()].map(v=>String(v).padStart(2,"0")).join("-");
+ $("greg").textContent=day.toLocaleDateString("ar-DZ",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ $("hij").textContent=new Intl.DateTimeFormat("ar-DZ-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(day);
+ $("agenda").innerHTML=pos?compute(day).map((t,k)=>`<li><span>${NAMES[k]}</span><span>${hm(t)}</span></li>`).join(""):"<li>حدّد موقعك أولاً</li>";
+}
+$("prev").onclick=()=>{day=noonOf(day,-1);agenda()};
+$("nxt").onclick=()=>{day=noonOf(day,1);agenda()};
+$("today").onclick=()=>{day=noonOf(new Date());agenda()};
+$("tom").onclick=()=>{day=noonOf(new Date(),1);agenda()};
+$("date").onchange=()=>{if($("date").value){day=new Date($("date").value+"T12:00");agenda()}};
+
+const C={"غرداية":[32.49,3.67,"Africa/Algiers"],"الجزائر":[36.75,3.06,"Africa/Algiers"],"وهران":[35.70,-.63,"Africa/Algiers"],"قسنطينة":[36.37,6.61,"Africa/Algiers"],"ورقلة":[31.95,5.33,"Africa/Algiers"],"تونس":[36.81,10.18,"Africa/Tunis"],"مكة المكرمة":[21.42,39.83,"Asia/Riyadh"],"المدينة المنورة":[24.47,39.61,"Asia/Riyadh"],"القاهرة":[30.04,31.24,"Africa/Cairo"],"إسطنبول":[41.01,28.98,"Europe/Istanbul"],"باريس":[48.86,2.35,"Europe/Paris"]};
+let mine=load("cities",["غرداية","مكة المكرمة","تونس"]).filter(c=>C[c]);
+$("addCity").innerHTML="<option value=''>+ إضافة مدينة</option>"+Object.keys(C).map(c=>`<option>${c}</option>`).join("");
+$("addCity").onchange=e=>{const c=e.target.value;if(c&&!mine.includes(c)){mine.push(c);save("cities",mine);cities()}e.target.value=""};
+function cities(){
+ const now=new Date();
+ $("cities").innerHTML=mine.map(c=>{const[lat,lng,tz]=C[c],at={lat,lng};
+  const d=new Date(now.toLocaleDateString("en-CA",{timeZone:tz})+"T12:00");
+  const all=[0,1].flatMap(k=>compute(noonOf(d,k),at).map((t,i)=>({t,i}))).filter(x=>x.i!==1);
+  const x=all.find(x=>x.t>now),s=Math.floor((x.t-now)/1000);
+  return`<li><span><b>${c}</b> ${hm(now,tz)}<small>${NAMES[x.i]} ${hm(x.t,tz)}، بعد ${Math.floor(s/3600)} س ${Math.floor(s/60%60)} د</small></span><button data-c="${c}">حذف</button></li>`}).join("");
+}
+$("cities").onclick=e=>{const c=e.target.dataset.c;if(c){mine=mine.filter(x=>x!==c);save("cities",mine);cities()}};
+
+["الرئيسية","الأجندة","مدن العالم","البوصلة","الذكر"].forEach((label,i)=>{const b=document.createElement("button");b.textContent=label;b.className=i?"":"on";
+ b.onclick=()=>{document.querySelectorAll("section[data-t]").forEach(x=>x.hidden=+x.dataset.t!==i);[...$("nav").children].forEach(x=>x.className=x===b?"on":"");if(i===1)agenda();if(i===2)cities();scrollTo(0,0)};
+ $("nav").append(b)});
+setInterval(()=>{if(!$("cities").closest("section").hidden)cities()},30000);
 setQibla();tick();setInterval(tick,1000);
 </script>
 </body>
