@@ -53,7 +53,7 @@ small{color:var(--mute);display:block}
 <section><h2>الاستغفار والصلاة على النبي ﷺ</h2>
 <button id="count">أستغفر الله <span id="n">0</span></button>
 <button id="reset">تصفير العدّاد</button><br>
-<select id="every" aria-label="التذكير"><option value="0">التذكير متوقف</option><option value="15">كل 15 دقيقة</option><option value="30">كل 30 دقيقة</option><option value="60">كل ساعة</option></select>
+<select id="every" aria-label="التذكير"><option value="0">التذكير متوقف</option><option value="10" selected>كل 10 دقائق</option><option value="15">كل 15 دقيقة</option><option value="30">كل 30 دقيقة</option><option value="60">كل ساعة</option></select>
 <div id="toast" role="status"></div>
 <small>التنبيهات تعمل ما دام التطبيق مفتوحاً.</small></section>
 </main>
@@ -120,8 +120,9 @@ function tick(){
  if(today.some(t=>isNaN(t))){$("status").textContent="تعذّر حساب المواقيت لهذا الموقع القطبي.";return}
  let i=today.findIndex((t,k)=>k!==1&&t>now),next=today[i];
  if(i<0){i=0;next=compute(new Date(+now+86400000))[0]}
- $("nextName").textContent="المتبقي على "+NAMES[i];
- const s=Math.floor((next-now)/1000);
+ const p=today.findIndex((t,k)=>k!==1&&now>=t&&now-t<1800000);
+ $("nextName").textContent=p<0?"المتبقي على "+NAMES[i]:"مضى على أذان "+NAMES[p];
+ const s=Math.floor((p<0?next-now:now-today[p])/1000);
  $("left").textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");
  $("times").innerHTML=today.map((t,k)=>`<li class="${k===i?"next":""}"><span>${NAMES[k]}</span><span>${t.toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})}</span></li>`).join("");
  today.forEach((t,k)=>{const key=t.toDateString()+k;if(k!==1&&now>=t&&now-t<60000&&fired!==key){fired=key;notify("حان الآن وقت "+NAMES[k]);adhan(k)}});
