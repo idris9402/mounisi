@@ -35,17 +35,22 @@ small{color:var(--mute);display:block}
 
 <section><h2>أوقات اليوم</h2>
 <select id="method" aria-label="طريقة الحساب">
-<option value="makkah">أم القرى</option><option value="mwl">رابطة العالم الإسلامي</option>
+<option value="dz">الجزائر: الشؤون الدينية (18°/17°)</option><option value="makkah">أم القرى</option><option value="mwl">رابطة العالم الإسلامي</option>
 <option value="egypt">الهيئة المصرية</option><option value="karachi">جامعة كراتشي</option><option value="isna">أمريكا الشمالية ISNA</option></select>
 <select id="asr" aria-label="مذهب العصر"><option value="1">العصر: الجمهور</option><option value="2">العصر: الحنفي</option></select>
-<ul id="times"></ul></section>
+<ul id="times"></ul>
+<details><summary>تعديل الدقائق لمطابقة الرزنامة الرسمية</summary><div id="adj"></div></details></section>
+
+<section><h2>الصوت والأذان</h2>
+<button id="sound">تفعيل الصوت</button> <button id="testA">تجربة الأذان</button> <button id="testZ">تجربة الذكر</button>
+<small id="sstat">اضغط «تفعيل الصوت» كل مرة تفتح فيها التطبيق، واتركه مفتوحاً.</small></section>
 
 <section><h2>القبلة</h2><div id="qtext">تظهر بعد تحديد الموقع</div>
 <div id="dial"><div id="north">N</div><div id="needle">▲<br>🕋</div></div>
 <button id="compass">تشغيل البوصلة</button>
 <small>ضع الهاتف أفقياً وبعيداً عن المعادن. بدون بوصلة: السهم محسوب من الشمال (أعلى الدائرة).</small></section>
 
-<section><h2>الاستغفار</h2>
+<section><h2>الاستغفار والصلاة على النبي ﷺ</h2>
 <button id="count">أستغفر الله <span id="n">0</span></button>
 <button id="reset">تصفير العدّاد</button><br>
 <select id="every" aria-label="التذكير"><option value="0">التذكير متوقف</option><option value="15">كل 15 دقيقة</option><option value="30">كل 30 دقيقة</option><option value="60">كل ساعة</option></select>
@@ -57,12 +62,30 @@ const $=id=>document.getElementById(id),R=Math.PI/180;
 const sin=d=>Math.sin(d*R),cos=d=>Math.cos(d*R),tan=d=>Math.tan(d*R),asin=x=>Math.asin(x)/R,acos=x=>Math.acos(x)/R,atan2=(y,x)=>Math.atan2(y,x)/R,fix=(a,n)=>((a%n)+n)%n;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const M={makkah:[18.5,0],mwl:[18,17],egypt:[19.5,17.5],karachi:[18,18],isna:[15,15]};
+const M={dz:[18,17],makkah:[18.5,0],mwl:[18,17],egypt:[19.5,17.5],karachi:[18,18],isna:[15,15]};
 const NAMES=["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"];
 let pos=load("pos",null),qibla=0,fired="",last=Date.now();
 
 function sun(jd){const D=jd-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*sin(g)+.02*sin(2*g),360),e=23.439-.00000036*D;
 return{dec:asin(sin(e)*sin(L)),eq:q/15-fix(atan2(cos(e)*sin(L),cos(L))/15,24)}}
+
+const offs=load("offs",[0,0,0,0,0,0]);
+NAMES.forEach((name,k)=>{const l=document.createElement("label");l.textContent=name+" ";const i=document.createElement("input");i.type="number";i.value=offs[k];i.style.width="60px";i.onchange=()=>{offs[k]=+i.value||0;save("offs",offs);tick()};l.append(i," ");$("adj").append(l)});
+
+const audios={adhan:new Audio("adhan.mp3"),istighfar:new Audio("istighfar.mp3"),salat:new Audio("salat.mp3")};
+const DHIKR=[["istighfar","أستغفر الله العظيم وأتوب إليه"],["salat","اللهم صل وسلم على نبينا محمد"]];
+function speak(text){return new Promise(done=>{
+ if(!window.speechSynthesis){$("sstat").textContent="هذا المتصفح لا يدعم النطق. أضف ملفات صوتية.";return done()}
+ const u=new SpeechSynthesisUtterance(text);u.lang="ar-SA";u.rate=.85;u.onend=u.onerror=()=>done();speechSynthesis.speak(u)})}
+function play(name,text){const a=audios[name];a.currentTime=0;
+ return new Promise(done=>{a.onended=done;a.play().catch(()=>speak(text).then(done))})}
+async function dhikr(){for(const [f,t] of DHIKR)await play(f,t)}
+const adhan=i=>play("adhan","الله أكبر، الله أكبر. حان الآن وقت صلاة "+NAMES[i]);
+$("sound").onclick=()=>{
+ Object.values(audios).forEach(a=>{a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>a.muted=false)});
+ speak("تم تفعيل الصوت");ask();navigator.wakeLock?.request("screen").catch(()=>{});
+};
+$("testA").onclick=()=>adhan(2);$("testZ").onclick=dhikr;
 
 function compute(date){
  const {lat,lng}=pos,[fa,ia]=M[$("method").value];
@@ -79,7 +102,7 @@ function compute(date){
   const ram=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric"}).format(date)==="9";
   isha=set+(ram?120:90)*60000;
  }else{isha=dhuhr+H(-ia);if(!(isha-set<=night*ia/60))isha=set+night*ia/60}
- return[fajr,rise,dhuhr,asr,set,isha].map(t=>new Date(t));
+ return[fajr,rise,dhuhr,asr,set,isha].map((t,k)=>new Date(t+(offs[k]||0)*60000));
 }
 
 function notify(msg){
@@ -91,7 +114,7 @@ const ask=()=>{try{window.Notification?.requestPermission()}catch(e){}};
 
 function tick(){
  const now=new Date();
- if(+$("every").value&&now-last>=$("every").value*60000){last=+now;notify("تذكير: أستغفر الله وأتوب إليه")}
+ if(+$("every").value&&now-last>=$("every").value*60000){last=+now;notify("تذكير: الاستغفار والصلاة على النبي ﷺ");dhikr()}
  if(!pos)return;
  const today=compute(now);
  if(today.some(t=>isNaN(t))){$("status").textContent="تعذّر حساب المواقيت لهذا الموقع القطبي.";return}
@@ -101,7 +124,7 @@ function tick(){
  const s=Math.floor((next-now)/1000);
  $("left").textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");
  $("times").innerHTML=today.map((t,k)=>`<li class="${k===i?"next":""}"><span>${NAMES[k]}</span><span>${t.toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})}</span></li>`).join("");
- today.forEach((t,k)=>{const key=t.toDateString()+k;if(k!==1&&now>=t&&now-t<60000&&fired!==key){fired=key;notify("حان الآن وقت "+NAMES[k])}});
+ today.forEach((t,k)=>{const key=t.toDateString()+k;if(k!==1&&now>=t&&now-t<60000&&fired!==key){fired=key;notify("حان الآن وقت "+NAMES[k]);adhan(k)}});
 }
 
 function setQibla(){
